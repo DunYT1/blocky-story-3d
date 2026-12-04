@@ -1,0 +1,4 @@
+# Lines starting with # are notes and are not read aloud.
+# Formula: rule -> examples -> stakes -> hook -> "then one day" -> twist. ~4 words/s: 10 s = 38 words, 30 s = 115, 60 s = 230.
+# Dialogue: a line starting with [name] is that character speaking in their own voice (set it in config "voices"), e.g.  [sam] Wait... something's not right.
+In this world, every one of us gets a single wish. But nobody knows what it costs.

@@ -1,0 +1,8 @@
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+local.json
+assets/sfx/**/*.wav
+examples/*/sfx/*.mp3

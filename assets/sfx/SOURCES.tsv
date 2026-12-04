@@ -1,0 +1,31 @@
+transitions/whoosh_air	1489	Air woosh
+transitions/whoosh_fast	1490	Fast whoosh transition
+transitions/whoosh_arrow	1491	Arrow whoosh
+transitions/whoosh_cinematic	1492	Cinematic whoosh fast transition
+transitions/whoosh_sparkle	2350	Magic sparkle whoosh
+transitions/whoosh_meteor	3024	Meteor whoosh
+magic/sparkle	871	Fairy magic sparkle
+magic/glitter	867	Fairy glitter
+magic/fairy_whoosh	869	Fairy sparkle whoosh
+magic/sparkle_wand	3062	Magic wand sparkle
+magic/poof	3082	Magic sparkle poof hit
+ui/door_creak_open	195	Creaky door open
+ui/key_in_lock	2842	Door key in door lock
+ui/pop	3005	Explainer video pops whoosh light pop
+impacts/bass_hit	2299	Short bass hit
+impacts/horror_hit	565	Hard horror hit drum
+impacts/cinematic_impact	788	Big cinematic impact
+impacts/trailer_impact	2918	Epic movie trailer whoosh impact
+impacts/whoosh_impact	2903	Movie whoosh impact presentation
+impacts/thunder	1294	Thunder (use "off": 3.0)
+animals/wings_flap	2432	Bird singing and flapping wings
+animals/rooster	2462	Rooster crowing in the morning
+animals/lion_roar	6	Wild lion animal roar
+animals/beast_roar	13	Aggressive beast roar
+animals/dragon_roar	309	Angry dragon growl
+comedy/creature_laugh	2872	Funny little creature laughing
+nature/birds_forest	1210	Forest birds ambience
+places/school_bell	580	School bell
+places/fanfare	722	Royal fanfare
+crowd/kids_cheer	610	Kids cheer (use "off": 2.0)
+crowd/kids_laugh	427	Laughing children indoors
