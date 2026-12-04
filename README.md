@@ -2,7 +2,7 @@
 
 A [Claude Code](https://claude.com/claude-code) skill that turns a story idea into a finished vertical Short: a narrated "In this world…" story told with blocky 3D characters, real camera moves, one-word captions, sound effects and a loudness-matched master. English or Arabic.
 
-مهارة لـ Claude Code تحوّل فكرة قصة إلى فيديو قصير جاهز: قصة «في هذا العالم…» بشخصيات ثلاثية الأبعاد مكعّبة، بحركة كاميرا حقيقية، وترجمة كلمة بكلمة، ومؤثرات صوتية، بالعربي أو الإنجليزي.
+<p dir="rtl">مهارة لـ Claude Code تحوّل فكرة قصة إلى فيديو قصير جاهز: قصة «في هذا العالم…» بشخصيات ثلاثية الأبعاد مكعّبة، بحركة كاميرا حقيقية، وترجمة كلمة بكلمة، ومؤثرات صوتية، بالعربي أو الإنجليزي.</p>
 
 ## See it before you install
 
