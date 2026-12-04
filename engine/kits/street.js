@@ -1,7 +1,7 @@
 // Street kit: lamps and street furniture (S-xx), trees and plants (T-xx), road and pavement tiles (R-xx).
 // prop('S-04') returns a Group: ground at y 0, front facing +Z. Sizes follow the avatar (≈ 5.9 tall): lamps 8–13, bench seat 2, bin 3.
 // Road tiles are ROAD × ROAD squares, 0.3 thick; lay them edge to edge on a grid.
-import { THREE, canvasTex, mat, glow, box, rbox, cyl, ball, at, sway } from '../core.js';
+import { THREE, canvasTex, mat, glow, box, rbox, cyl, ball, at, sway, nightLamp } from '../core.js';
 
 export const ROAD = 20;
 const M = (c, o = {}) => mat(c, { roughness: .7, ...o });
@@ -117,4 +117,4 @@ export const PROP_NAMES = {
 // seatWorld(p, dx): where to put a character so ACT.sit() lands on prop p's seat (dx slides along the bench). Returns { pos, front, ry }:
 // stand at `front`, then move the root from front to pos while ACT.sitDown(k) plays (and back for standUp).
 export function seatWorld(p, dx = 0) { const s = p.userData.seat; if (!s) throw new Error(p.name + ' has no seat'); p.updateMatrixWorld(true); const v = p.localToWorld(new THREE.Vector3(s.x + dx, 0, s.z)), f = p.localToWorld(new THREE.Vector3(s.x + dx, 0, s.z + 1.3)); return { pos: v, front: f, ry: p.rotation.y }; }
-export function prop(id) { const f = PROPS_STREET[id]; if (!f) throw new Error('unknown street prop ' + id); const g = f(); g.name = id; g.traverse(n => { if (n.isMesh) n.castShadow = n.receiveShadow = true; }); if (/^T-(0\d|10)$/.test(id)) g.children.slice(1).forEach(sway); return g; }   // trees: everything but the planter sways
+export function prop(id) { const f = PROPS_STREET[id]; if (!f) throw new Error('unknown street prop ' + id); const g = f(); g.name = id; g.traverse(n => { if (n.isMesh) n.castShadow = n.receiveShadow = true; }); if (/^T-(0\d|10)$/.test(id)) g.children.slice(1).forEach(sway); if (/^S-(0\d|1[0-4])$/.test(id)) nightLamp(g); return g; }   // trees: everything but the planter sways

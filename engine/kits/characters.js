@@ -1,6 +1,6 @@
 // Characters: classic blocky avatars (head 1/4 of height, 2x2 torso, 1x2 limbs, no hands/feet),
 // flat cartoon face decals that swap instantly, hair meshes, outfits, accessories, poses, walk/run.
-import { THREE, RoundedBoxGeometry, canvasTex, mat, glow, rbox, box, cyl, ball, at, rnd, pick, R, seed, scene, extras, hash, WD, CFG, aroundRender, rimLight, onReset } from '../core.js';
+import { THREE, RoundedBoxGeometry, canvasTex, mat, glow, rbox, box, cyl, ball, at, rnd, pick, R, seed, scene, extras, hash, WD, TM, CFG, aroundRender, rimLight, onReset } from '../core.js';
 import { registerWorld, k9 } from './world.js';
 export { k9 };
 
@@ -296,6 +296,7 @@ export function pose(a, p = {}) {
 // life(a, t, o): blinks, talking mouth and breathing. Call right after pose(); a pure function of t.
 // o.talk: a speaker name ('sam': the script's [sam] lines), true (every word), [firstWord, lastWord] word indices (wi()), or a list of those ranges.
 // o.blink: false to stop blinking. o.breath: breathing size (1 default, 0 off, 2 out of breath).
+const ENV = TM.env, ENVHZ = TM.envHz || 50;   // mouth envelope from voice.py, if this timing.json has one
 export function life(a, t, o = {}) {
   const u = a.userData, sd = u.seed * 1.37; u.lived = t;   // the auto layer (below) leaves this avatar alone this frame
   let eye = 0, mo = 0;
@@ -306,7 +307,9 @@ export function life(a, t, o = {}) {
   if (o.talk) {
     const who = typeof o.talk === 'string' ? o.talk : null, rs = who || o.talk === true ? [[0, WD.length - 1]] : Array.isArray(o.talk[0]) ? o.talk : [o.talk];
     for (const [i0, i1] of rs) for (let i = i0; i <= i1 && i < WD.length; i++) { const [, s, e, sp] = WD[i]; if (t < s || t >= e || (who && sp !== who)) continue;
-      const k = Math.max(1, Math.round((e - s) / .16)), ph = (t - s) / (e - s) * k, amp = Math.sin(Math.PI * (ph % 1));
+      if (ENV) { const f = t * ENVHZ, j = Math.floor(f), v = ((+ENV[j] || 0) * (1 - f + j) + (+ENV[j + 1] || 0) * (f - j)) / 9;   // the real voice loudness (voice.py)
+        mo = v > .55 ? 2 : v > .18 ? 1 : 0; u.head.rotation.x += v * .03; continue; }
+      const k = Math.max(1, Math.round((e - s) / .16)), ph = (t - s) / (e - s) * k, amp = Math.sin(Math.PI * (ph % 1));   // older timing.json without env: a syllable guess
       mo = amp > .55 ? (hash(i * 3.1 + Math.floor(ph)) > .4 ? 2 : 1) : amp > .2 ? 1 : 0; u.head.rotation.x += amp * .03; }
   }
   const br = (o.breath ?? 1) * Math.sin(t * 2 * Math.PI / ((o.breath ?? 1) > 1.5 ? 1.2 : 3.6) + sd);

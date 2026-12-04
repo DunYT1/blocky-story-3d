@@ -24,13 +24,13 @@ Every clip below is a raw render of `engine/showcase.js`: no editing, no AI vide
 - **A story engine.** Claude writes the script for you: 11 story frameworks, 10 hook patterns, twist and ending libraries, a 100-point scorecard and revision rounds. Or paste your own script.
 - **Voice and captions.** A fast narrator voice (Kokoro or Edge TTS), character voices for dialogue lines, and word-timed one-word captions (whisper.cpp). Arabic captions run right to left.
 - **Real 3D renders.** three.js on your GPU: soft shadows, ambient occlusion, sky light, depth of field, bloom, motion blur, sub-pixel anti-aliasing.
-- **Lighting.** 14 time-of-day presets, rim light, god rays, flickering lights.
-- **Characters that act.** Automatic breathing, blinking, lip-flap and look-at; an action rig with elbows and knees; sit, walk, run, point, salute; reactions (jump, flinch, nod, shake); 35+ faces; 110+ ready characters.
+- **Lighting.** 14 time-of-day presets, rim light, god rays, flickering lights, a living night (windows and street lamps light up), and 8 one-word mood looks (horror, dream, teal-and-orange action…).
+- **Characters that act.** Automatic breathing, blinking, look-at and lip movement that follows the real voice; an action rig with elbows and knees; sit, walk, run, point, salute; reactions (jump, flinch, nod, shake); 35+ faces; 110+ ready characters.
 - **Camera.** Push, dolly, orbit, crane, side track, fly-over, punch-in, dolly zoom, rack focus, auto focus on a face, impact shake, slow motion, a gentle float on every shot.
 - **Transitions.** Whip pan (default), cut, zoom, glitch, flash, dip to black, crossfade, smash.
 - **Worlds.** A whole town with traffic and walkers, 50 buildings, street props, vehicles, a party, classroom, forest, castle, ice world, beach, desert, tomb, space, a horror kit and more.
-- **Sound.** Real recorded SFX keyed to words and cuts, ducked under the voice, mastered to -14 LUFS.
-- **Output.** 1080x1920 (Short) or 1920x1080 (wide), 60 fps MP4.
+- **Sound.** Real recorded SFX keyed to words and cuts, with automatic sounds on transitions, ducked under the voice, mastered to -14 LUFS.
+- **Output.** 1080x1920 (Short) or 1920x1080 (wide), 60 fps MP4, rendered on several pages at once.
 
 ## Install
 ```

@@ -37,7 +37,7 @@ if step == 'stills':
     node_render('stills', sys.argv[3], proj / 'check' / 'stills')
     sh([PY, str(HERE / 'sheet.py'), str(proj / 'check' / 'stills'), str(proj / 'check' / 'sheet.jpg'), '6', '300'])
 elif step == 'shots':
-    S = shotlist(); ts = ','.join(f'{(a + b) / 2:.2f}' for a, b in S)
+    S = shotlist(); ts = ','.join(f'{(a + b) / 2:.2f}' for a, b, *_ in S)
     shutil.rmtree(proj / 'check' / 'shots', ignore_errors=True)
     node_render('stills', ts, proj / 'check' / 'shots')
     sh([PY, str(HERE / 'sheet.py'), str(proj / 'check' / 'shots'), str(proj / 'check' / 'shots.jpg'), '6', '300'])

@@ -1,6 +1,6 @@
 // City kit: the Big town from a building lineup. Units = avatar space (an avatar ≈ 5.9 tall with hair).
 // building('B-05') returns a Group: ground at y 0, front facing +Z, userData.size = [w, h, d], userData.door = local door point.
-import { THREE, canvasTex, mat, glow, box, rbox, cyl, ball, at } from '../core.js';
+import { nightLamp, nightWindow, THREE, canvasTex, mat, glow, box, rbox, cyl, ball, at } from '../core.js';
 
 export const SCALE = { floor: 9, door: 7.2, doorW: 4.4, win: 3.4, plinth: .5 };   //
 const P = SCALE.plinth;
@@ -23,7 +23,7 @@ const icon = (kind, col = '#fff') => (g, w, h) => { g.fillStyle = col; g.strokeS
 const plinth = (w, d, col = '#a7acb5', front = 0) => { const g = new THREE.Group(); g.add(at(rbox(w + 2, P, d + 2 + front, .12, M(col)), 0, P / 2, front / 2)); return g; };
 // steps down from the plinth's front edge (zEdge)
 const steps = (w, zEdge, n = 2) => { const g = new THREE.Group(), m = M('#b9bec6'); for (let i = 0; i < n; i++) { const h = P * (n - i) / (n + 1); g.add(at(box(w + 1, h, 1, m), 0, h / 2, zEdge + .5 + i)); } return g; };
-export function win(w = SCALE.win, h = SCALE.win, o = {}) { const g = new THREE.Group(), f = M(o.frame || '#2a3445'); g.add(at(rbox(w + .5, h + .5, .3, .08, f), 0, 0, 0), at(box(w, h, .32, o.lit ? LIT() : GLASS()), 0, 0, 0));
+export function win(w = SCALE.win, h = SCALE.win, o = {}) { const g = new THREE.Group(), f = M(o.frame || '#2a3445'); g.add(at(rbox(w + .5, h + .5, .3, .08, f), 0, 0, 0), at(o.lit ? box(w, h, .32, LIT()) : nightWindow(box(w, h, .32, GLASS())), 0, 0, 0));
   if (o.cross !== false) g.add(at(box(.16, h, .38, f), 0, 0, 0), at(box(w, .16, .38, f), 0, 0, 0)); if (o.sill) g.add(at(box(w + 1, .25, .5, M(o.sill)), 0, -h / 2 - .35, .1)); return g; }
 // door: frame + panels on hinges. g.userData.open(k) swings the panels inward (k 0 shut … 1 open, about 85°) and shows the
 // dark doorway behind them. Solid doors hinge on the left; glass double doors hinge on both outer edges.
@@ -43,7 +43,7 @@ function awning(w, a, b, y, z0, depth = 2.6, n = 10) { const g = new THREE.Group
   const s = box(w, .2, depth, M('#fff', { map: t })); s.rotation.x = .38; g.add(at(s, 0, y, z0 + depth / 2 - .1)); for (let i = 0; i < n; i++) g.add(at(rbox(w / n - .05, .7, .25, .1, M(i % 2 ? b : a)), -w / 2 + (i + .5) * w / n, y - depth * .37 - .35, z0 + depth * .93)); return g; }
 export function bushes(n = 2, col = '#4caf35') { const g = new THREE.Group(), m = M(col), d = M(shade(col, .85)); for (let i = 0; i < n; i++) g.add(at(rbox(1.3, 1.2, 1.2, .3, i % 2 ? d : m), (i - (n - 1) / 2) * 1.25, .6, 0)); return g; }
 const planter = (col = '#8a5a3a') => { const g = new THREE.Group(); g.add(at(rbox(1.6, 1, 1.4, .1, M(col)), 0, .5, 0), at(bushes(1), 0, .8, 0)); return g; };
-const lamp = (x, y, z) => at(box(.7, .3, .5, glow('#ffe3a0', .8)), x, y, z);
+const lamp = (x, y, z) => nightLamp(at(box(.7, .3, .5, glow('#ffe3a0', .8)), x, y, z));
 const band = (w, d, y, h, col) => at(box(w + .1, h, d + .1, M(col)), 0, y, 0);
 function badge(kind, bg, fg, r = 2.2) { const g = new THREE.Group(); g.add(at(cyl(r, r, .5, M(bg), 6), 0, 0, 0)); g.children[0].rotation.x = Math.PI / 2; g.add(at(decal(icon(kind, fg), r * 1.6, r * 1.6), 0, 0, .27)); return g; }
 const signBoard = (w, h, bg, kind, fg = '#fff') => { const g = new THREE.Group(); g.add(at(rbox(w, h, .6, .25, M(bg)), 0, 0, 0), at(decal(icon(kind, fg), h * .9, h * .9), 0, 0, .31)); return g; };

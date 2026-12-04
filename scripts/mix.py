@@ -6,6 +6,8 @@ reads  <project>/cues.json:
     "sfx_gain_db": 0,                    # trim the whole effects bus
     "music": {"file": "LIB:../music/x.wav", "lufs": -34, "start": 0, "fade_out": 1.0},   # optional bed
     "cues": [ {"t": 1.01, "file": "LIB:transitions/whoosh_fast.wav", "gain": -7, "align": "peak", "off": 0, "max": 1.0, "fade": .2, "note": "whip"} ] }
+  auto_sfx  true (default): every zoom, glitch, flash, dip and smash cut gets a sound; "all": every other whip too; false: none.
+            A cue of your own within 0.15 s of the cut wins.
   t      where the sound lands (align "attack" = its first transient, "peak" = its loudest point, e.g. a whoosh centre on a cut)
   file   a path, or LIB:<path inside the shared SFX library>; "off" skips into the file; "max" caps the length after the landing point
 writes <project>/result/premaster.wav, sfx_track.wav, and prints voice-vs-effects per 100 ms window (aim: worst >= 9 dB, median >= 18 dB)
@@ -54,6 +56,24 @@ def when(t):
     w, _, n = arg.partition('#'); n = int(n or 1); hits = [x for x in TJ['words'] if nw(x[0]) == nw(w)]
     if len(hits) < n: sys.exit(f'cue word not found: {t}')
     return hits[n - 1][1] + off
+# Transition sounds: each special cut gets a sound unless a cue already sits on it (within 0.15 s).
+# cues.json "auto_sfx": true (default) = zoom, glitch, flash, dip and smash; "all" = every other whip too; false = none.
+AUTO = {'zoom': (['transitions/whoosh_cinematic', 'transitions/whoosh_meteor', 'impacts/whoosh_impact'], 'peak', -8),
+        'glitch': (['ui/pop', 'magic/poof'], 'attack', -10), 'flash': (['magic/sparkle_wand', 'magic/glitter'], 'attack', -10),
+        'dip': (['transitions/whoosh_air'], 'peak', -14), 'smash': (['impacts/bass_hit', 'impacts/cinematic_impact', 'impacts/horror_hit'], 'attack', -6),
+        'whip': (['transitions/whoosh_fast', 'transitions/whoosh_arrow', 'transitions/whoosh_sparkle', 'transitions/whoosh_cinematic'], 'peak', -11)}
+mode = C.get('auto_sfx', True)
+if mode:
+    taken = [when(c['t']) for c in C.get('cues', [])]; n_of = {}; whips = 0
+    for i, s in enumerate(SJ['shots'][1:], 2):
+        ty = s[2] if len(s) > 2 else 'whip'
+        if ty not in AUTO or any(abs(x - s[0]) < .15 for x in taken): continue
+        if ty == 'whip':
+            whips += 1
+            if mode != 'all' or whips % 2: continue
+        files, align, gain = AUTO[ty]; k = n_of.get(ty, 0); n_of[ty] = k + 1
+        C.setdefault('cues', []).append({'t': f'cut:{i}', 'file': 'LIB:' + files[k % len(files)] + '.wav', 'gain': gain, 'align': align, 'max': 1.2, 'fade': .3, 'note': 'auto ' + ty})
+    if n_of: print('auto transition sounds:', ', '.join(f'{k} x{v}' for k, v in n_of.items()))
 X = np.zeros((N, 2)); used = {}
 for c in C.get('cues', []):
     f = path(c['file']); used[f] = used.get(f, 0) + 1

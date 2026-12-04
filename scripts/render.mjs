@@ -12,11 +12,15 @@ await new Promise(r => srv.on('listening', r));
 const br = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 let cfg = {}; try { cfg = JSON.parse(fs.readFileSync(path.join(root, 'config.json'), 'utf8')); } catch { }
 const wide = cfg.format === 'wide';
-const pg = await br.newPage({ viewport: wide ? { width: 1920, height: 1080 } : { width: 1080, height: 1920 } });
-pg.on('pageerror', e => console.log('PAGE ERROR', e.message)); pg.on('console', m => { if (m.type() === 'error') console.log('CONSOLE', m.text()); });
-await pg.goto(`http://localhost:${srv.address().port}/${process.env.PAGE || 'index.html'}`);
-await pg.waitForFunction(() => window.READY || window.ERR, null, { timeout: 120000 });
-const err = await pg.evaluate(() => window.ERR); if (err) { console.log('story error:', err); process.exit(1); }
+async function openPage(quiet) {
+  const pg = await br.newPage({ viewport: wide ? { width: 1920, height: 1080 } : { width: 1080, height: 1920 } });
+  if (!quiet) { pg.on('pageerror', e => console.log('PAGE ERROR', e.message)); pg.on('console', m => { if (m.type() === 'error') console.log('CONSOLE', m.text()); }); }
+  await pg.goto(`http://localhost:${srv.address().port}/${process.env.PAGE || 'index.html'}`);
+  await pg.waitForFunction(() => window.READY || window.ERR, null, { timeout: 120000 });
+  const err = await pg.evaluate(() => window.ERR); if (err) { console.log('story error:', err); process.exit(1); }
+  return pg;
+}
+const pg = await openPage();
 const gpu = await pg.evaluate(() => { const g = DBG.renderer.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : '?'; });
 if (/SwiftShader/i.test(gpu)) console.log('WARNING: rendering on SwiftShader (CPU), it will be slow:', gpu);
 let jobs = [], outdir;
@@ -26,7 +30,11 @@ fs.mkdirSync(outdir, { recursive: true });
 const t0 = Date.now();
 // frames mode: build.py blends fps/out_fps frames into one, so frame f gets jitter phase f % n (sub-pixel AA, engine/core.js)
 const n = mode === 'stills' ? 1 : Math.max(1, Math.floor(+a / (cfg.out_fps || 60)));
-for (const [t, name] of jobs) { const f = Math.round(t * +a); const d = await pg.evaluate(([t, jit]) => { window.JIT = jit; window.seek(t); return document.getElementById('c').toDataURL('image/jpeg', 0.93); }, [t, [f % n, n]]); fs.writeFileSync(path.join(outdir, name), Buffer.from(d.split(',')[1], 'base64')); }
+// frames mode renders on several pages at once: the JPEG encoding and the per-frame JS run in parallel. env WORKERS or config "workers" (default 3; 1 = one page)
+const NW = mode === 'stills' || jobs.length < 60 ? 1 : Math.max(1, +(process.env.WORKERS || cfg.workers || 3));
+const pages = [pg, ...await Promise.all(Array.from({ length: NW - 1 }, () => openPage(true)))];
+await Promise.all(pages.map(async (p, w) => { for (let j = w; j < jobs.length; j += NW) { const [t, name] = jobs[j], f = Math.round(t * +a);
+  const d = await p.evaluate(([t, jit]) => { window.JIT = jit; window.seek(t); return document.getElementById('c').toDataURL('image/jpeg', 0.93); }, [t, [f % n, n]]); fs.writeFileSync(path.join(outdir, name), Buffer.from(d.split(',')[1], 'base64')); } }));
 console.log(`done ${jobs.length} frames in ${outdir}, ${((Date.now() - t0) / Math.max(1, jobs.length)).toFixed(0)} ms/frame`);
 const shots = await pg.evaluate(() => window.SHOTLIST), END = await pg.evaluate(() => window.END);
 if (!/story=/.test(process.env.PAGE || '')) fs.writeFileSync(path.join(proj, 'shots.json'), JSON.stringify({ end: END, shots }));   // another story (gallery) must not overwrite the project's cut list

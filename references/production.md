@@ -31,7 +31,7 @@
 | `dip` | dips to black and back | time skips ("the next day"), the start of a new chapter |
 | `fade` | crossfade, both shots move | emotional or slow moments (costs double render for 0.3 s) |
 | `smash` | hard cut that lands with a camera hit | the punchline, a slam, a twist |
-Use whip for most cuts, and a different type only where the story changes gear: about 1 in 5 cuts. Give zoom and glitch a whoosh, and smash an impact sound.
+Use whip for most cuts, and a different type only where the story changes gear: about 1 in 5 cuts. mix.py gives every zoom, glitch, flash, dip and smash cut its own sound automatically (a cue you put on the cut yourself wins); `"auto_sfx": "all"` in cues.json also adds a whoosh to every other whip, `false` turns it off.
 
 **Timing rules**
 - Cut 40 ms before the noun, using `C(wi('noun'))`. Never cut mid-word.

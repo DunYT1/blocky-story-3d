@@ -16,7 +16,7 @@ config.json keys (all optional):
 Dialogue: a script line starting with [name] is spoken by that character in their own voice, e.g.
   [sam] Wait... something's not right.
 Each word in timing.json gets a 4th field with the speaker ('' = narrator); life(a, t, {talk: 'sam'}) moves only on those words.
-Output: vo/voice.wav (48 kHz), web/timing.json {lang, words: [[script_word, start, end], ...], dur}
+Output: vo/voice.wav (48 kHz), web/timing.json {lang, words: [[script_word, start, end], ...], dur, env (mouth loudness, 50/s)}
 Words keep the SCRIPT spelling (numbers, names, Arabic diacritics), timed by whisper.
 """
 import json, os, re, subprocess, sys, difflib, shutil
@@ -146,7 +146,10 @@ W = [[S[i], round(T[i][0], 3), round(T[i][1], 3)] + ([WHO[i]] if WHO[i] else [])
 for i in range(len(W) - 1): W[i][2] = min(W[i][2], W[i + 1][1])
 matched = sum(1 for b in difflib.SequenceMatcher(None, sn, hn, autojunk=False).get_matching_blocks() for _ in range(b.size))
 (proj / 'web').mkdir(exist_ok=True)
-(proj / 'web' / 'timing.json').write_text(json.dumps({'lang': lang, 'words': W, 'dur': len(x) / SR}, ensure_ascii=False), encoding='utf-8')
+# mouth envelope: voice loudness 50 times a second as digits 0-9, so mouths open with the real syllables
+m = x if x.ndim == 1 else x.mean(1); rms = np.sqrt(np.mean(m[:len(m) // 960 * 960].reshape(-1, 960) ** 2, 1)); ref = np.percentile(rms[rms > rms.max() * .02], 95) if (rms > 0).any() else 1
+env = ''.join(str(int(v)) for v in np.clip((rms / ref) ** .7 * 9, 0, 9).round())
+(proj / 'web' / 'timing.json').write_text(json.dumps({'lang': lang, 'words': W, 'dur': len(x) / SR, 'env': env, 'envHz': 50}, ensure_ascii=False), encoding='utf-8')
 dur = len(x) / SR; wps = len(S) / (W[-1][2] - W[0][1])
 print(f'voice {dur:.2f} s, {len(S)} words, {wps:.2f} words/s, whisper matched {matched}/{len(S)} script words')
 for i, w in enumerate(W): print(f'{i:3d} {w[1]:6.2f} {w[0]}' + (f'  [{w[3]}]' if len(w) > 3 else ''))

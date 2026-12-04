@@ -1,6 +1,6 @@
 // Sets: each builder returns a THREE.Group placed at an origin (x, z) so several sets coexist far apart.
 // Show one with set.visible = true and call shadowAt(x, z) when you film it. Units: an avatar is 5.3 tall.
-import { THREE, canvasTex, mat, glow, box, rbox, cyl, ball, at, R, pick, rnd, seed, scene, cloudMat, V, lerpV, followCam, sway, drift } from '../core.js';
+import { THREE, canvasTex, mat, glow, box, rbox, cyl, ball, at, R, pick, rnd, seed, scene, cloudMat, V, lerpV, followCam, sway, drift, nightLamp, nightWindow } from '../core.js';
 import { tv, textPanel, hospitalBed, ivStand, heartMonitor, flask, microscope, chair, alarmLight, jailBars, bunkBed, toilet, searchlight, barbedWire, flag, desk, sofa, rug, painting, column, fountain, bench, planet, lander, satellite, spaceStation, waterfall, rainbow, gem, goldTower, arch, pyramid, obelisk, tent, torch, sarcophagus, vase, chest, coins, shelfUnit, shoppingCart, checkout, produceStand, freezer } from './props.js';
 import { camel } from './creatures.js';
 
@@ -36,7 +36,7 @@ export function house(o = {}) {
   const roof = new THREE.Mesh(new THREE.ExtrudeGeometry(shp, { depth: d + 1.6, bevelEnabled: false }), mat(o.roof || pick(ROOF_COL), { roughness: .7 }));
   roof.position.set(0, h, -d / 2 - .8); roof.castShadow = roof.receiveShadow = true; g.add(roof);
   g.add(at(box(2.6 * sc, 4.4 * sc, .3, mat(o.door || '#7a4a2c')), 0, 2.2 * sc, d / 2 + .1));
-  if (o.night) for (const x of [-w / 4, w / 4]) g.add(at(box(2.2, 2.2, .2, glow('#ffd88a', 1.4)), x, h * .62, d / 2 + .12));
+  for (const x of [-w / 4, w / 4]) g.add(nightWindow(at(box(2.2, 2.2, .2, glow('#ffd88a', 1.4)), x, h * .62, d / 2 + .12), true));   // lit after dark (core.js living night)
   g.userData.size = [w, h, d]; return g;
 }
 export function tree(o = {}) {
@@ -65,7 +65,7 @@ export function bush(o = {}) { const g = new THREE.Group(), s = o.scale || 1, m 
 export function flowers(o = {}) { const g = new THREE.Group(), n = o.n || 24, r = o.r || 3, cols = o.cols || ['#ff4d6d', '#ffd23f', '#ffffff', '#c084fc', '#fb923c'];
   for (let i = 0; i < n; i++) { const x = R(-r, r), z = R(-r, r); g.add(at(cyl(.05, .05, .8, mat('#2f8a3a'), 5), x, .4, z), at(ball(.22, mat(pick(cols)), 0), x, .85, z)); } return g; }
 export function rock(o = {}) { const s = o.scale || 1, m = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 0), mat(o.col || pick(['#8a8f99', '#7a7f88', '#9aa0a8']), { roughness: 1 })); m.scale.y = R(.55, .85); m.rotation.y = R(0, 6); m.position.y = s * .35; m.castShadow = m.receiveShadow = true; return m; }
-export function lamp(o = {}) { const g = new THREE.Group(); g.add(at(cyl(.15, .2, 8, mat('#2a2d36'), 8), 0, 4, 0), at(box(1.4, .2, .2, mat('#2a2d36')), .6, 8, 0), at(ball(.45, o.on ? glow('#ffe6a0', 3) : mat('#fffbe8'), 1), 1.2, 7.7, 0)); if (o.on) { const l = new THREE.PointLight(0xffd890, 30, 22, 1.6); l.position.set(1.2, 7.3, 0); g.add(l); } return g; }
+export function lamp(o = {}) { const g = new THREE.Group(); g.add(at(cyl(.15, .2, 8, mat('#2a2d36'), 8), 0, 4, 0), at(box(1.4, .2, .2, mat('#2a2d36')), .6, 8, 0), at(ball(.45, glow('#ffe6a0', 1.7), 1), 1.2, 7.7, 0)); return nightLamp(g); }   // glows and lights up after dark (core.js living night)
 export function fence(len, o = {}) { const g = new THREE.Group(), m = mat(o.col || '#ffffff'); for (let x = 0; x <= len; x += 1.6) g.add(at(box(.35, 2.2, .35, m), x - len / 2, 1.1, 0)); g.add(at(box(len, .3, .2, m), 0, 1.6, 0), at(box(len, .3, .2, m), 0, .8, 0)); return g; }
 export function clouds(n = 36, o = {}) { const g = new THREE.Group(); cloudMat.map = cloudMat.map || TEX.cloud(); for (let i = 0; i < n; i++) { const s = new THREE.Sprite(cloudMat); const a = R(0, Math.PI * 2), r = R(250, 800); s.position.set(Math.cos(a) * r, R(110, 260), Math.sin(a) * r); const k = R(90, 180) * (o.scale || 1); s.scale.set(k, k * .62, 1); g.add(s); } scene.add(g); if (o.follow !== false) followCam(g); return g; }
 // wind (core.js sway): trees and bushes sway, clouds drift

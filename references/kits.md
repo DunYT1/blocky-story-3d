@@ -18,6 +18,8 @@ Units: an avatar is 5.3 tall (feet at y 0, face centre about y 4.65). Sets sit 4
 | `birds({ n, center, r0, r1, y })` | small birds circling and gliding overhead; ticks itself (creatures.js) |
 | `strollers(n, c, r0, r1)` | background people walking slow circles round c; they move themselves (characters.js) |
 | `sway(obj)`, `drift(obj)` | wind sway about the base (trees do it already), slow drift (clouds); `LOOK.wind` sets the strength |
+| `nightLamp(obj)`, `nightWindow(mesh, hideByDay)` | register a lamp (its glowing parts brighten at night, the nearest 6 cast light) or a window (random warm light at night); the kits already do it. `LOOK.night` overrides the darkness |
+| `mood(name, k)`, `MOOD` | one-call colour grade: neutral, warm, cold, horror, sad, dream, action, retro; k blends from neutral |
 | `LOOK.drift` | the automatic slow camera float on every shot (1 = default, 0 = off) |
 | `faceOf(avatar)` | world position of an avatar's face |
 | `dof(focus, aperture, maxblur)` | depth of field. Focus is the distance from the camera. Use aperture .005–.009 for faces and .0003–.001 for wides |

@@ -114,20 +114,36 @@ export const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), .45, .55, .86)
 composer.addPass(new OutputPass());
 export const grade = new ShaderPass({
   uniforms: { tDiffuse: { value: null }, sat: { value: 1.25 }, con: { value: 1.08 }, tint: { value: new THREE.Vector3(1, 1, 1) }, vig: { value: .28 }, flash: { value: 0 }, flashCol: { value: new THREE.Vector3(.75, .7, 1) },
-    zb: { value: 0 }, gl: { value: 0 }, gs: { value: 0 }, dim: { value: 0 } },   // transitions: zoom blur, glitch (amount, seed), dip to black
+    zb: { value: 0 }, gl: { value: 0 }, gs: { value: 0 }, dim: { value: 0 }, shad: { value: new THREE.Vector3(1, 1, 1) }, high: { value: new THREE.Vector3(1, 1, 1) } },   // transitions: zoom blur, glitch (amount, seed), dip to black
   vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader: `uniform sampler2D tDiffuse;uniform float sat,con,vig,flash,zb,gl,gs,dim;uniform vec3 tint,flashCol;varying vec2 vUv;
+  fragmentShader: `uniform sampler2D tDiffuse;uniform float sat,con,vig,flash,zb,gl,gs,dim;uniform vec3 tint,flashCol,shad,high;varying vec2 vUv;
   float hh(float x){return fract(sin(x*91.7+gs*17.3)*43758.5453);}
   vec3 tap(vec2 uv){return texture2D(tDiffuse,clamp(uv,0.,1.)).rgb;}
   void main(){vec2 uv=vUv;if(gl>0.){float row=floor(uv.y*28.);if(hh(row)<.4*gl)uv.x+=(hh(row+7.)-.5)*.14*gl;}
   vec3 c=vec3(0.);if(zb>0.){for(int i=0;i<12;i++)c+=tap(.5+(uv-.5)*(1.-zb*float(i)/11.));c/=12.;}else c=tap(uv);
   if(gl>0.){float o=.014*gl;c.r=tap(uv+vec2(o,0.)).r;c.b=tap(uv-vec2(o,0.)).b;}
-  float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,sat);c=(c-.5)*con+.5;c*=tint;
+  float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,sat);c=(c-.5)*con+.5;c*=tint*mix(shad,high,smoothstep(.05,.8,l));
   vec2 d=vUv-.5;d.x*=.62;c*=1.-vig*smoothstep(.18,.62,length(d));c+=flash*flashCol;c*=1.-dim;gl_FragColor=vec4(clamp(c,0.,1.),1.);}`
 });
 composer.addPass(grade);
 export function dof(focus, aperture = .004, maxblur = .012) { bokeh.uniforms.focus.value = focus; bokeh.uniforms.aperture.value = aperture; bokeh.uniforms.maxblur.value = maxblur; }
-export function gradeSet(sat = 1.25, con = 1.08, tint = [1, 1, 1], vig = .28) { grade.uniforms.sat.value = sat; grade.uniforms.con.value = con; grade.uniforms.tint.value.set(...tint); grade.uniforms.vig.value = vig; }
+export function gradeSet(sat = 1.25, con = 1.08, tint = [1, 1, 1], vig = .28) { grade.uniforms.shad.value.set(1, 1, 1); grade.uniforms.high.value.set(1, 1, 1); grade.uniforms.sat.value = sat; grade.uniforms.con.value = con; grade.uniforms.tint.value.set(...tint); grade.uniforms.vig.value = vig; }
+// Mood looks: mood('horror') sets the whole grade in one call; mood('warm', .5) goes half way from neutral.
+// Each is [saturation, contrast, tint, vignette, shadow tint, highlight tint]. Add your own: MOOD.name = [...].
+export const MOOD = {
+  neutral: [1.25, 1.08, [1, 1, 1], .28, [1, 1, 1], [1, 1, 1]],
+  warm: [1.3, 1.08, [1.06, 1, .9], .28, [1.02, .96, .9], [1.06, 1, .9]],
+  cold: [1.1, 1.1, [.92, .98, 1.08], .32, [.9, .97, 1.1], [.98, 1, 1.04]],
+  horror: [.75, 1.22, [.9, .98, 1.02], .55, [.78, .95, .95], [1, 1, .95]],
+  sad: [.65, 1.0, [.95, .97, 1.03], .4, [.9, .94, 1.04], [1, 1, 1]],
+  dream: [1.15, .92, [1.04, .98, 1.06], .22, [1.08, .96, 1.1], [1.04, 1.02, 1]],
+  action: [1.35, 1.2, [1, 1, 1], .35, [.82, .98, 1.08], [1.1, 1, .88]],   // teal shadows, orange highlights
+  retro: [.8, 1.05, [1.08, 1, .86], .4, [1.05, .98, .85], [1.04, 1, .9]],
+};
+export function mood(name, k = 1) {
+  const m = MOOD[name]; if (!m) throw new Error('unknown mood ' + name); const n = MOOD.neutral, L = (a, b) => a + (b - a) * k, L3 = (a, b) => a.map((x, i) => L(x, b[i]));
+  gradeSet(L(n[0], m[0]), L(n[1], m[1]), L3(n[2], m[2]), L(n[3], m[3])); grade.uniforms.shad.value.set(...L3(n[4], m[4])); grade.uniforms.high.value.set(...L3(n[5], m[5]));
+}
 export function flash(v, col = [.75, .7, 1]) { grade.uniforms.flash.value = Math.max(grade.uniforms.flash.value, v); grade.uniforms.flashCol.value.set(...col); }
 
 // ---------- sky + time of day ----------
@@ -150,14 +166,14 @@ scene.fog = new THREE.Fog(0x9fd8ff, 160, 900);
 export const TOD = {
   day: { top: '#1d63d8', hor: '#a8dcff', sun: '#ffffff', si: 3.1, sd: [.45, .8, .35], hs: '#cfe8ff', hg: '#6f9a40', hi: 1.25, fog: '#b7e2ff', fn: 160, ff: 900, exp: 1.05, cloud: '#ffffff', stars: 0 },
   golden: { top: '#3f6cc4', hor: '#ffc38a', sun: '#ffb46a', si: 2.6, sd: [-.15, .22, -.95], hs: '#ffd7b0', hg: '#6a7a40', hi: 1.0, fog: '#ffcf9e', fn: 160, ff: 900, exp: 1.08, cloud: '#ffe2c8', stars: 0, ri: 1.1, ray: .75 },
-  sunset: { top: '#2b2f7a', hor: '#ff7b4a', sun: '#ff8a3d', si: 2.2, sd: [.9, .12, -.3], hs: '#ffb48a', hg: '#4a3a40', hi: .9, fog: '#ff9a6a', fn: 140, ff: 800, exp: 1.1, cloud: '#ffb0a0', stars: .2, ri: 1.2, ray: 1 },
-  night: { top: '#1b1240', hor: '#6a548f', sun: '#b4a8ff', si: 2.2, sd: [.25, .5, .8], hs: '#9a88e0', hg: '#3a3358', hi: 1.7, fog: '#4a3d6e', fn: 120, ff: 800, exp: 1.35, cloud: '#5a4c78', stars: 1, rim: '#9fb4ff', ri: .9, ray: .2 },
-  spooky: { top: '#0d1418', hor: '#3c5a5a', sun: '#9fe0d0', si: 1.4, sd: [-.3, .6, .5], hs: '#6fa8a0', hg: '#1a2420', hi: 1.3, fog: '#2c4444', fn: 15, ff: 140, exp: 1.3, cloud: '#3a4a4a', stars: .4, rim: '#7fffe0', ri: 1, ray: .5 },
-  ice: { top: '#1a1060', hor: '#7a6ad8', sun: '#cfe6ff', si: 2.4, sd: [.3, .7, .4], hs: '#a8c8ff', hg: '#c8d8ff', hi: 1.6, fog: '#8a90e0', fn: 120, ff: 900, exp: 1.2, cloud: '#c0c8ff', stars: .8 },
-  storm: { top: '#20242c', hor: '#5a6070', sun: '#c8d0e0', si: 1.2, sd: [.2, .7, .3], hs: '#8890a0', hg: '#30343a', hi: 1.4, fog: '#4a505c', fn: 60, ff: 500, exp: 1.25, cloud: '#4a5060', stars: 0, ri: .5, ray: 0 },
+  sunset: { top: '#2b2f7a', hor: '#ff7b4a', sun: '#ff8a3d', si: 2.2, sd: [.9, .12, -.3], hs: '#ffb48a', hg: '#4a3a40', hi: .9, fog: '#ff9a6a', fn: 140, ff: 800, exp: 1.1, cloud: '#ffb0a0', stars: .2, ri: 1.2, ray: 1, dark: .45 },
+  night: { top: '#1b1240', hor: '#6a548f', sun: '#b4a8ff', si: 2.2, sd: [.25, .5, .8], hs: '#9a88e0', hg: '#3a3358', hi: 1.7, fog: '#4a3d6e', fn: 120, ff: 800, exp: 1.35, cloud: '#5a4c78', stars: 1, rim: '#9fb4ff', ri: .9, ray: .2, dark: 1 },
+  spooky: { top: '#0d1418', hor: '#3c5a5a', sun: '#9fe0d0', si: 1.4, sd: [-.3, .6, .5], hs: '#6fa8a0', hg: '#1a2420', hi: 1.3, fog: '#2c4444', fn: 15, ff: 140, exp: 1.3, cloud: '#3a4a4a', stars: .4, rim: '#7fffe0', ri: 1, ray: .5, dark: 1 },
+  ice: { top: '#1a1060', hor: '#7a6ad8', sun: '#cfe6ff', si: 2.4, sd: [.3, .7, .4], hs: '#a8c8ff', hg: '#c8d8ff', hi: 1.6, fog: '#8a90e0', fn: 120, ff: 900, exp: 1.2, cloud: '#c0c8ff', stars: .8, dark: .7 },
+  storm: { top: '#20242c', hor: '#5a6070', sun: '#c8d0e0', si: 1.2, sd: [.2, .7, .3], hs: '#8890a0', hg: '#30343a', hi: 1.4, fog: '#4a505c', fn: 60, ff: 500, exp: 1.25, cloud: '#4a5060', stars: 0, ri: .5, ray: 0, dark: .7 },
   // Blocky Story 3D: space (stars all around, no fog) and moon (hard white sun, black sky, grey bounce)
   space: { top: '#02030a', hor: '#070816', sun: '#ffffff', si: 3.4, sd: [.6, .35, .5], hs: '#8090b0', hg: '#101018', hi: .45, fog: '#05060f', fn: 3000, ff: 6000, exp: 1.1, cloud: '#000000', clouds: 0, stars: 1.4, starsAll: 1, ri: 1 },
-  moon: { top: '#020308', hor: '#0a0c18', sun: '#fffaf0', si: 3.6, sd: [.55, .45, .45], hs: '#9aa4c0', hg: '#3a3c44', hi: .55, fog: '#0a0c18', fn: 900, ff: 3500, exp: 1.08, cloud: '#000000', clouds: 0, stars: 1.3, starsAll: 0, ri: 1 },
+  moon: { top: '#020308', hor: '#0a0c18', sun: '#fffaf0', si: 3.6, sd: [.55, .45, .45], hs: '#9aa4c0', hg: '#3a3c44', hi: .55, fog: '#0a0c18', fn: 900, ff: 3500, exp: 1.08, cloud: '#000000', clouds: 0, stars: 1.3, starsAll: 0, ri: 1, dark: .8 },
   paradise: { top: '#3f9cf5', hor: '#ffd9a0', sun: '#ffe2a8', si: 3.1, sd: [.35, .7, .6], hs: '#fff0d4', hg: '#c9a46a', hi: 1.3, fog: '#ffe2b8', fn: 450, ff: 2600, exp: 1.04, cloud: '#fff6e6', stars: 0, ray: .6 },
   desert: { top: '#1668d4', hor: '#9fd0f5', sun: '#fff0d0', si: 3.4, sd: [.4, .75, .55], hs: '#ffe9c8', hg: '#c9955a', hi: 1.2, fog: '#e9d6b0', fn: 520, ff: 2600, exp: 1.0, cloud: '#ffffff', stars: 0 },
   tomb: { top: '#1a120a', hor: '#3a2a18', sun: '#ffcf8a', si: .6, sd: [.3, .9, .3], hs: '#b08850', hg: '#2a1c10', hi: .55, fog: '#1a120a', fn: 60, ff: 260, exp: 1.2, cloud: '#000000', clouds: 0, stars: 0, ri: .6, ray: 0 },
@@ -208,7 +224,7 @@ export function setTOD(a, b, k = 0) {
   skyU.top.value.copy(c(A.top, B.top)); skyU.hor.value.copy(c(A.hor, B.hor)); skyU.stars.value = L(A.stars, B.stars); skyU.starsAll.value = L(A.starsAll || 0, B.starsAll || 0);
   const sd = V(L(A.sd[0], B.sd[0]), L(A.sd[1], B.sd[1]), L(A.sd[2], B.sd[2])).normalize();
   skyU.sunDir.value.copy(sd); skyU.sunCol.value.copy(c(A.sun, B.sun)).multiplyScalar(L(A.si, B.si) / 3);
-  RIMBASE.copy(c(A.rim || A.sun, B.rim || B.sun)).multiplyScalar(L(A.ri ?? .7, B.ri ?? .7)); rays.uniforms.col.value.copy(c(A.sun, B.sun)); RAYK = L(A.ray ?? .35, B.ray ?? .35);
+  RIMBASE.copy(c(A.rim || A.sun, B.rim || B.sun)).multiplyScalar(L(A.ri ?? .7, B.ri ?? .7)); rays.uniforms.col.value.copy(c(A.sun, B.sun)); RAYK = L(A.ray ?? .35, B.ray ?? .35); DARK = L(A.dark ?? 0, B.dark ?? 0);
   sun.color.copy(c(A.sun, B.sun)); sun.intensity = L(A.si, B.si); sun.position.copy(sd.clone().multiplyScalar(250)).add(SC); sun.target.position.copy(SC);
   hemi.color.copy(c(A.hs, B.hs)); hemi.groundColor.copy(c(A.hg, B.hg)); hemi.intensity = L(A.hi, B.hi) * (1 - LOOK.env);   // the environment map takes over this share of the fill, same total light
   updateEnv(c(A.hs, B.hs), c(A.hor, B.hor), c(A.hg, B.hg), LOOK.env * L(A.hi, B.hi) / Math.PI);
@@ -297,6 +313,22 @@ const PRE = [], POST = []; export const aroundRender = (pre, post) => { PRE.push
 // this frame is ticked anyway, so the background never freezes. Ticks that need more than t are left to the story. Off: LOOK.ambient = 0.
 onReset(() => { for (const o of scene.children) { const u = o.userData; if (!u.tick) continue; if (!u._tn) { const f = u.tick; u._tn = f.length || 1; u.tick = (...a) => { u._tt = a[0]; return f(...a); }; } u._tt = undefined; } });
 aroundRender(t => { if (LOOK.ambient === 0) return; for (const o of scene.children) { const u = o.userData; if (u.tick && o.visible && u._tn === 1 && u._tt === undefined) u.tick(t); } });
+// Living night: TOD presets carry `dark` (0 day … 1 night). Lamps given to nightLamp(obj) glow brighter after dark, and the 6
+// nearest the camera really light the ground; windows given to nightWindow(mesh) light up warm at random and switch on and off now and then.
+// The kits register their lamps and windows. LOOK.night overrides the darkness for a shot (0 = day look, 1 = full night).
+let DARK = 0; const LAMPS = [], WINS = [], POOL = [], WARM = new THREE.Color('#ffb347'), DIM = new THREE.Color('#1b2233');
+export function nightLamp(obj) { const ms = []; obj.traverse(m => { if (m.isMesh && m.material.emissiveIntensity > 0) ms.push([m, m.material.emissiveIntensity]); }); if (ms.length) LAMPS.push({ ms, head: ms[0][0] }); return obj; }
+export function nightWindow(m, hideByDay = false) { WINS.push({ m, c0: m.material.color.clone(), hide: hideByDay, id: WINS.length }); if (hideByDay) m.visible = false; return m; }
+aroundRender(t => { const k = LOOK.night ?? DARK;
+  for (const L of LAMPS) for (const [m, e0] of L.ms) m.material.emissiveIntensity = e0 * (.25 + 1.75 * k);
+  for (const w of WINS) { const on = k > .05 && hash(w.id * 12.9898 + Math.floor((t + w.id * .37) / (7 + w.id % 5)) * 78.233) < .6, M = w.m.material;
+    if (w.hide) w.m.visible = on; else { M.color.copy(w.c0).lerp(DIM, on ? 0 : k * .75); M.emissive.copy(WARM); M.emissiveIntensity = on ? 1.1 * k : 0; } }
+  if (k > .05 && LAMPS.length) {
+    if (!POOL.length) for (let i = 0; i < 6; i++) { const l = new THREE.PointLight(0xffd08a, 0, 26, 1.6); scene.add(l); POOL.push(l); }   // added once, so the shaders compile once
+    const near = LAMPS.map(L => { const p = L.head.getWorldPosition(V(0, 0, 0)); return [p, p.distanceToSquared(camera.position)]; }).sort((a, b) => a[1] - b[1]);
+    POOL.forEach((l, i) => { const n = near[i]; l.intensity = n ? 55 * k : 0; if (n) l.position.copy(n[0]).y -= .6; });
+  } else POOL.forEach(l => l.intensity = 0);
+});
 // Wind: what sway(obj) is given (every tree and bush in the kits) sways a little about its base, in slow gusts that roll across
 // the set; what drift(obj) is given (clouds) drifts. Added before each frame renders and undone after, so a story's own moves stay.
 // Strength: LOOK.wind (0 = still air, 2 = a windy day). Both return obj.
@@ -321,8 +353,8 @@ const TDUR = { whip: .085, cut: 0, zoom: .14, glitch: .1, flash: .3, dip: .2, fa
 export function run(SHOTS, opt = {}) {
   const END = opt.end || Math.ceil((WD.at(-1)[2] + (opt.tail ?? 1.0)) * 4) / 4; window.END = END;
   const AMT = opt.whipAmount ?? .22, noWhip = opt.noWhip || []; SHOTS.forEach(s => { s[1] = Math.min(s[1], END); });
-  window.SHOTLIST = SHOTS.map(s => [+s[0].toFixed(2), +s[1].toFixed(2)]);
   const trans = c => { if (c <= 0 || c >= SHOTS.length) return ['cut', 0]; let x = noWhip.includes(c) ? 'cut' : SHOTS[c][3] || opt.trans || 'whip'; if (!Array.isArray(x)) x = [x, x === 'whip' ? opt.whip ?? TDUR.whip : TDUR[x]]; if (!(x[0] in TDUR)) throw new Error('unknown transition ' + x[0]); return x; };
+  window.SHOTLIST = SHOTS.map((s, i) => [+s[0].toFixed(2), +s[1].toFixed(2), trans(i)[0]]);   // the 3rd item (the cut into the shot) lets mix.py add transition sounds
   const U = grade.uniforms;
   // renders shot j at time t into the 3D canvas; fx: apply the cut effects of its in and out cuts
   function frame(j, t, fx) {
