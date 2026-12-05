@@ -16,7 +16,19 @@ Every clip below is a raw render of `engine/showcase.js`: no editing, no AI vide
 | Transitions | Night |
 |:-:|:-:|
 | ![Transitions](docs/transitions.gif) | ![Night](docs/night.gif) |
-| Zoom, glitch, flash and smash cuts, picked per cut. | A flickering bulb, rim light and a dolly zoom (vertigo). |
+| Zoom, glitch, flash and smash cuts, each with its own automatic sound. | A flickering bulb, rim light and a dolly zoom (vertigo). |
+
+## New in 1.1 and 1.2 ([MP4](docs/features.mp4))
+
+| Mood looks | Living night |
+|:-:|:-:|
+| ![Moods](docs/moods.gif) | ![Living night](docs/living-night.gif) |
+| `mood('horror')`: 8 one-word colour grades with split toning. | Windows switch on at random, street lamps pool real light. |
+
+| Cinematic camera | Alien kit |
+|:-:|:-:|
+| ![Cinematic camera](docs/cinema-camera.gif) | ![Aliens](docs/aliens.gif) |
+| `frame(hero, 'WS' … 'ECU')` frames from the body itself; 17 moves such as the dolly zoom. | A landing saucer with legs, beam and ramp, and alien troopers on the avatar rig. |
 
 ![Kit gallery](references/kits-gallery.jpg)
 
@@ -26,9 +38,10 @@ Every clip below is a raw render of `engine/showcase.js`: no editing, no AI vide
 - **Real 3D renders.** three.js on your GPU: soft shadows, ambient occlusion, sky light, depth of field, bloom, motion blur, sub-pixel anti-aliasing.
 - **Lighting.** 14 time-of-day presets, rim light, god rays, flickering lights, a living night (windows and street lamps light up), and 8 one-word mood looks (horror, dream, teal-and-orange action…).
 - **Characters that act.** Automatic breathing, blinking, look-at and lip movement that follows the real voice; an action rig with elbows and knees; sit, walk, run, point, salute; reactions (jump, flinch, nod, shake); 35+ faces; 110+ ready characters.
+- **Cinematic direction.** A camera system that frames from the body itself (wide to extreme close-up, over-the-shoulder, two-shots), real lenses and focus, 17 moves, lighting and colour profiles, shot manifests, and a direction library (camera language, composition, body acting, comedic timing). Automatic quality checks catch cut-off heads, cameras inside walls and black frames.
 - **Camera.** Push, dolly, orbit, crane, side track, fly-over, punch-in, dolly zoom, rack focus, auto focus on a face, impact shake, slow motion, a gentle float on every shot.
 - **Transitions.** Whip pan (default), cut, zoom, glitch, flash, dip to black, crossfade, smash.
-- **Worlds.** A whole town with traffic and walkers, 50 buildings, street props, vehicles, a party, classroom, forest, castle, ice world, beach, desert, tomb, space, a horror kit and more.
+- **Worlds.** A whole town with traffic and walkers, 50 buildings, street props, vehicles, a party, classroom, forest, castle, ice world, beach, desert, tomb, space, a horror kit, aliens with a landing saucer, everyday props (kitchen, cockpit) and more.
 - **Sound.** Real recorded SFX keyed to words and cuts, with automatic sounds on transitions, ducked under the voice, mastered to -14 LUFS.
 - **Output.** 1080x1920 (Short) or 1920x1080 (wide), 60 fps MP4, rendered on several pages at once.
 
@@ -50,9 +63,9 @@ In Claude Code, say "blocky story 3d", or paste a premise like "In this world…
 | Folder | What |
 |---|---|
 | `SKILL.md` | The skill: workflow, commands, rules |
-| `engine/` | Renderer (`core.js`), kits (characters, sets, town, city, street, vehicles, creatures, props, fx, horror), `gallery.js` and `showcase.js` test reels, three.js, fonts |
-| `scripts/` | `new.py`, `voice.py`, `build.py`, `mix.py`, `render.mjs`, `sheet.py`, `fetch_sfx.py` |
-| `references/` | Style guide, story brain, kit API, production guide |
+| `engine/` | Renderer (`core.js`), kits (characters, sets, town, city, street, vehicles, creatures, props, fx, horror, aliens, everyday, cinematic camera), `gallery.js`, `showcase.js` and `features.js` test reels, three.js, fonts |
+| `scripts/` | `new.py`, `voice.py`, `build.py`, `mix.py`, `render.mjs`, `sheet.py`, `fetch_sfx.py`, `qc.mjs`, `shotcheck.mjs`, camera tests |
+| `references/` | Style guide, story brain, kit API, production guide, `cinema/` direction library |
 | `examples/` | `dragons-en` (English), `door-ar` (Arabic) |
 | `templates/` | Blank story, scripts, configs, cues |
 | `docs/` | The showcase GIFs and video |

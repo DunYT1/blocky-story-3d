@@ -1,0 +1,658 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "blocky-story-3d/shot-manifest",
+  "title": "Blocky Story 3D shot manifest",
+  "description": "A list of shots for kits/cinecam.js shotsFromManifest(). Structural rules are here; semantic rules (missing subjects, impossible cameras, unsupported combinations, continuity, craft warnings) are checked by cinemath.validateManifest, run with: node scripts/shotcheck.mjs <manifest.json>. Optional everywhere: productions do not have to use this format.",
+  "type": "object",
+  "required": [
+    "shots"
+  ],
+  "properties": {
+    "scene": {
+      "type": "string"
+    },
+    "subjects": {
+      "type": "object",
+      "description": "Subject ids used by the shots (values are notes for humans; the story registers the objects with subjects({...}))."
+    },
+    "shots": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/definitions/shot"
+      }
+    }
+  },
+  "definitions": {
+    "vec3": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "transform": {
+      "type": "object",
+      "required": [
+        "p",
+        "at"
+      ],
+      "properties": {
+        "p": {
+          "$ref": "#/definitions/vec3"
+        },
+        "at": {
+          "$ref": "#/definitions/vec3"
+        },
+        "mm": {
+          "type": "number",
+          "minimum": 8,
+          "maximum": 400
+        },
+        "roll": {
+          "type": "number",
+          "minimum": -45,
+          "maximum": 45
+        }
+      }
+    },
+    "ease": {
+      "oneOf": [
+        {
+          "enum": [
+            "linear",
+            "smoothstep",
+            "smootherstep",
+            "easeIn",
+            "easeOut",
+            "easeInOut",
+            "sine",
+            "snap",
+            "cinematic"
+          ]
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 4,
+          "maxItems": 4,
+          "description": "cubic Bezier x1 y1 x2 y2"
+        }
+      ]
+    },
+    "shot": {
+      "type": "object",
+      "required": [
+        "id",
+        "duration"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scene": {
+          "type": "string"
+        },
+        "beat": {
+          "type": "string",
+          "description": "the narrative beat this shot serves"
+        },
+        "emotion": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "why": {
+          "type": "string",
+          "description": "the narrative purpose (direct() fills it)"
+        },
+        "duration": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "subjects": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "ids; ots = [lookedAt, shoulderOwner]; pov = [the one whose eyes we use]"
+        },
+        "size": {
+          "enum": [
+            "EWS",
+            "WS",
+            "MFS",
+            "MS",
+            "MCU",
+            "CU",
+            "ECU",
+            "INSERT",
+            "REACTION",
+            "TWO",
+            "GROUP"
+          ]
+        },
+        "angle": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "enum": [
+                    "eye",
+                    "low",
+                    "high",
+                    "dutch",
+                    "bird",
+                    "ground",
+                    "ots",
+                    "pov",
+                    "profile",
+                    "threeQuarter",
+                    "front"
+                  ]
+                },
+                "az": {
+                  "type": "number"
+                },
+                "elev": {
+                  "type": "number"
+                },
+                "roll": {
+                  "type": "number"
+                },
+                "side": {
+                  "enum": [
+                    -1,
+                    1
+                  ]
+                },
+                "back": {
+                  "type": "number"
+                },
+                "lat": {
+                  "type": "number"
+                },
+                "up": {
+                  "type": "number"
+                }
+              }
+            }
+          ]
+        },
+        "framing": {
+          "type": "object",
+          "properties": {
+            "place": {
+              "oneOf": [
+                {
+                  "type": "number",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                {
+                  "const": "center"
+                }
+              ]
+            },
+            "mirror": {
+              "type": "boolean"
+            },
+            "look": {
+              "type": "string"
+            },
+            "isolate": {
+              "oneOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "maxAz": {
+                      "type": "number"
+                    },
+                    "keepSide": {
+                      "type": "boolean"
+                    },
+                    "dof": {
+                      "type": "boolean"
+                    },
+                    "fstop": {
+                      "type": "number"
+                    },
+                    "rim": {
+                      "type": "boolean"
+                    },
+                    "rimK": {
+                      "type": "number"
+                    }
+                  }
+                }
+              ],
+              "description": " subject isolation"
+            },
+            "depthStage": {
+              "type": "boolean",
+              "description": " portrait depth staging for TWO/GROUP (default on in 9:16)"
+            },
+            "negativeSpace": {
+              "type": "boolean",
+              "description": "empty frame is intended (no negative-space warning)"
+            }
+          }
+        },
+        "lens": {
+          "type": "object",
+          "properties": {
+            "mm": {
+              "type": "number",
+              "minimum": 8,
+              "maximum": 400
+            },
+            "sensor": {
+              "type": "object",
+              "properties": {
+                "w": {
+                  "type": "number"
+                },
+                "h": {
+                  "type": "number"
+                }
+              }
+            },
+            "near": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "far": {
+              "type": "number"
+            }
+          }
+        },
+        "camera": {
+          "type": "object",
+          "description": "explicit transforms; override the framing solver",
+          "properties": {
+            "start": {
+              "$ref": "#/definitions/transform"
+            },
+            "end": {
+              "$ref": "#/definitions/transform"
+            },
+            "ease": {
+              "$ref": "#/definitions/ease"
+            }
+          }
+        },
+        "move": {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "enum": [
+                "static",
+                "dollyIn",
+                "dollyOut",
+                "zoomIn",
+                "zoomOut",
+                "crashZoom",
+                "dollyZoom",
+                "pan",
+                "tilt",
+                "truck",
+                "pedestal",
+                "track",
+                "orbit",
+                "crane",
+                "whipPan",
+                "handheld",
+                "spline"
+              ]
+            },
+            "ease": {
+              "$ref": "#/definitions/ease"
+            },
+            "amount": {
+              "type": "number"
+            },
+            "mm1": {
+              "type": "number"
+            },
+            "toMm": {
+              "type": "number"
+            },
+            "deg": {
+              "type": "number"
+            },
+            "dist": {
+              "type": "number"
+            },
+            "up": {
+              "type": "number"
+            },
+            "push": {
+              "type": "number"
+            },
+            "atUp": {
+              "type": "number"
+            },
+            "at": {
+              "type": "number"
+            },
+            "dur": {
+              "type": "number"
+            },
+            "toFace": {
+              "type": [
+                "number",
+                "boolean"
+              ]
+            },
+            "mode": {
+              "enum": [
+                "front",
+                "rear",
+                "side",
+                "threeQuarter"
+              ]
+            },
+            "halfLife": {
+              "type": "number"
+            },
+            "lead": {
+              "type": "number"
+            },
+            "distance": {
+              "type": "number"
+            },
+            "height": {
+              "type": "number"
+            },
+            "room": {
+              "type": "number"
+            },
+            "amp": {
+              "type": "number"
+            },
+            "freq": {
+              "type": "number"
+            },
+            "seed": {
+              "type": "number"
+            },
+            "points": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/vec3"
+              }
+            },
+            "atPoints": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/vec3"
+              }
+            }
+          }
+        },
+        "shake": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "t": {
+                "type": "number"
+              },
+              "intensity": {
+                "type": "number",
+                "minimum": 0
+              },
+              "freq": {
+                "type": "number"
+              },
+              "dur": {
+                "type": "number"
+              },
+              "decay": {
+                "type": "number"
+              },
+              "dir": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "seed": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "focus": {
+          "type": "object",
+          "properties": {
+            "target": {
+              "type": "string"
+            },
+            "distance": {
+              "type": "number"
+            },
+            "fstop": {
+              "type": "number",
+              "minimum": 0.7,
+              "maximum": 32
+            },
+            "deep": {
+              "type": "boolean"
+            },
+            "rackTo": {
+              "type": "string"
+            },
+            "rackAt": {
+              "type": "number"
+            },
+            "rackDur": {
+              "type": "number"
+            },
+            "ease": {
+              "$ref": "#/definitions/ease"
+            }
+          }
+        },
+        "exposure": {
+          "type": "number",
+          "description": "stops (EV)"
+        },
+        "light": {
+          "enum": [
+            "threePoint",
+            "highKey",
+            "lowKey",
+            "rembrandt",
+            "backlight",
+            "soft",
+            "window",
+            "lamp",
+            "screen",
+            "emergency",
+            "moon",
+            "street"
+          ]
+        },
+        "lightK": {
+          "type": "number"
+        },
+        "color": {
+          "oneOf": [
+            {
+              "enum": [
+                "neutral",
+                "comedy",
+                "fear",
+                "sad",
+                "power",
+                "danger",
+                "love",
+                "mystery",
+                "scifi"
+              ]
+            },
+            {
+              "type": "object"
+            }
+          ]
+        },
+        "colorTo": {
+          "type": "string",
+          "description": "blend from color to colorTo across the shot"
+        },
+        "post": {
+          "type": "object",
+          "properties": {
+            "bloom": {
+              "type": "number"
+            },
+            "ao": {
+              "type": "number"
+            },
+            "vignette": {
+              "type": "number"
+            },
+            "fog": {
+              "type": "number"
+            },
+            "dof": {
+              "type": "boolean"
+            },
+            "grain": {
+              "type": "number"
+            },
+            "chroma": {
+              "type": "number"
+            },
+            "distortion": {
+              "type": "number"
+            },
+            "rim": {
+              "type": "number"
+            },
+            "highlights": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "bloomThreshold": {
+              "type": "number"
+            }
+          }
+        },
+        "transition": {
+          "oneOf": [
+            {
+              "enum": [
+                "cut",
+                "whip",
+                "zoom",
+                "glitch",
+                "flash",
+                "dip",
+                "fade",
+                "smash"
+              ]
+            },
+            {
+              "type": "array"
+            }
+          ]
+        },
+        "continuity": {
+          "type": "object",
+          "properties": {
+            "axis": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/vec3"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "axisPts": {
+              "type": "array"
+            },
+            "crossAxis": {
+              "type": "boolean"
+            },
+            "notes": {
+              "type": "string"
+            }
+          }
+        },
+        "check": {
+          "type": "boolean",
+          "description": "false skips the per-frame composition check"
+        },
+        "validate": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "free-form validation requirements for reviewers"
+        },
+        "requires": {
+          "type": "object",
+          "description": " advisory narrative requirements (M.direct fills them; narrativeCheck compares them with the scene)",
+          "properties": {
+            "expression": {
+              "type": "object",
+              "properties": {
+                "want": {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "happy",
+                      "fear",
+                      "sad",
+                      "angry",
+                      "shock",
+                      "neutral"
+                    ]
+                  }
+                },
+                "avoid": {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "happy",
+                      "fear",
+                      "sad",
+                      "angry",
+                      "shock",
+                      "neutral"
+                    ]
+                  }
+                }
+              }
+            },
+            "alone": {
+              "type": "number",
+              "description": "no other character within this many units"
+            },
+            "eyeline": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    }
+  }
+}

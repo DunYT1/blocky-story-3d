@@ -114,20 +114,20 @@ export const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), .45, .55, .86)
 composer.addPass(new OutputPass());
 export const grade = new ShaderPass({
   uniforms: { tDiffuse: { value: null }, sat: { value: 1.25 }, con: { value: 1.08 }, tint: { value: new THREE.Vector3(1, 1, 1) }, vig: { value: .28 }, flash: { value: 0 }, flashCol: { value: new THREE.Vector3(.75, .7, 1) },
-    zb: { value: 0 }, gl: { value: 0 }, gs: { value: 0 }, dim: { value: 0 }, shad: { value: new THREE.Vector3(1, 1, 1) }, high: { value: new THREE.Vector3(1, 1, 1) } },   // transitions: zoom blur, glitch (amount, seed), dip to black
+    zb: { value: 0 }, gl: { value: 0 }, gs: { value: 0 }, dim: { value: 0 }, toe: { value: 0 }, shad: { value: new THREE.Vector3(1, 1, 1) }, high: { value: new THREE.Vector3(1, 1, 1) } },   // transitions: zoom blur, glitch (amount, seed), dip to black
   vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader: `uniform sampler2D tDiffuse;uniform float sat,con,vig,flash,zb,gl,gs,dim;uniform vec3 tint,flashCol,shad,high;varying vec2 vUv;
+  fragmentShader: `uniform sampler2D tDiffuse;uniform float sat,con,vig,flash,zb,gl,gs,dim,toe;uniform vec3 tint,flashCol,shad,high;varying vec2 vUv;
   float hh(float x){return fract(sin(x*91.7+gs*17.3)*43758.5453);}
   vec3 tap(vec2 uv){return texture2D(tDiffuse,clamp(uv,0.,1.)).rgb;}
   void main(){vec2 uv=vUv;if(gl>0.){float row=floor(uv.y*28.);if(hh(row)<.4*gl)uv.x+=(hh(row+7.)-.5)*.14*gl;}
   vec3 c=vec3(0.);if(zb>0.){for(int i=0;i<12;i++)c+=tap(.5+(uv-.5)*(1.-zb*float(i)/11.));c/=12.;}else c=tap(uv);
   if(gl>0.){float o=.014*gl;c.r=tap(uv+vec2(o,0.)).r;c.b=tap(uv-vec2(o,0.)).b;}
-  float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,sat);c=(c-.5)*con+.5;c*=tint*mix(shad,high,smoothstep(.05,.8,l));
+  float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,sat);c=(c-.5)*con+.5;if(toe>0.){vec3 x=clamp((c+toe)/(2.*toe),0.,1.);c=mix(toe*x*x,c,step(toe,c));}c*=tint*mix(shad,high,smoothstep(.05,.8,l));
   vec2 d=vUv-.5;d.x*=.62;c*=1.-vig*smoothstep(.18,.62,length(d));c+=flash*flashCol;c*=1.-dim;gl_FragColor=vec4(clamp(c,0.,1.),1.);}`
 });
 composer.addPass(grade);
 export function dof(focus, aperture = .004, maxblur = .012) { bokeh.uniforms.focus.value = focus; bokeh.uniforms.aperture.value = aperture; bokeh.uniforms.maxblur.value = maxblur; }
-export function gradeSet(sat = 1.25, con = 1.08, tint = [1, 1, 1], vig = .28) { grade.uniforms.shad.value.set(1, 1, 1); grade.uniforms.high.value.set(1, 1, 1); grade.uniforms.sat.value = sat; grade.uniforms.con.value = con; grade.uniforms.tint.value.set(...tint); grade.uniforms.vig.value = vig; }
+export function gradeSet(sat = 1.25, con = 1.08, tint = [1, 1, 1], vig = .28) { grade.uniforms.toe.value = 0; grade.uniforms.shad.value.set(1, 1, 1); grade.uniforms.high.value.set(1, 1, 1); grade.uniforms.sat.value = sat; grade.uniforms.con.value = con; grade.uniforms.tint.value.set(...tint); grade.uniforms.vig.value = vig; }
 // Mood looks: mood('horror') sets the whole grade in one call; mood('warm', .5) goes half way from neutral.
 // Each is [saturation, contrast, tint, vignette, shadow tint, highlight tint]. Add your own: MOOD.name = [...].
 export const MOOD = {

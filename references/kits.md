@@ -152,3 +152,17 @@ Create each effect once at the top of the story, then call `.at(...)` inside the
 - **`dust()`**: `.at(t, t0, centre, size)`.
 - **`sweat({n})`**: `.at(t, avatar, rate)`, drops sliding down both sides of the head (nervous, caught lying, hot).
 - **2D overlays**: `soundWord(ctx, t, t0, 'BOOM!', x, y)`, `hudPill(ctx, value, {icon})`, `chapterCard(ctx, t, t0, t1, 'DAY 1')` and `rewind(ctx, t, t0)`. Use them inside `overlay((ctx, t) => …)`. Arabic text works.
+
+## kits/cine.js — docs in references/cinema/
+- Camera: `lens(mm)`, `move(u, p0, p1, at0, at1, { mm, mm1, roll, roll1, ease })`, `orbit2(u, c, { r, r1, a0, a1, y, y1, at, mm })`, `camPath(t, [{ t, p, at, mm|fov, roll, ease }], { hand })` (Catmull-Rom keys), `overShoulder(u, who, target, o)`, `rumble(t, amt)`, `lockOff()`, `EASE`.
+- Acting: `act(a, p, { t })` (pose + `sh`, `stance`, `tremble`, `lookAt`/`lookK`), `EMO.composed|dominant|aggressive|nervous|panic|submissive|exhausted|curious|defensive(t)`, `crouch(θ)`, `KNEEL`, `strideRate()`, `walkAlong(a, p0, p1, t, t0, speed, { amp, arms, knee, face })`, `hold(a, obj, 'R'|'L', { y, z, rx, ry, rz, s })`, `upright(obj, yaw)`, `surfaceY(objs, x, z)`.
+- Faces: `expr(style, { px, py, brow, browTilt, lid, wide, mouth, sweat, blush })` → a face name for `e:`.
+- Light: `lightRig()` → `rig.aim(preset, subject, k, { key, fill, rim, dist })`; presets in `LIGHT`.
+- FX: `smoke()`, `fire()`, `debris()`, `shockwave()`, `glowSprite()`, `distort(amount, t, tint)`, `fleet({ n, center, r0, r1, y0, y1, scale, near })` (`tick(t, arrival)`, `show(bool)`).
+- QC: `frameCheck(name, avatarOrPoint, { face, margin })`, `solid(obj)`, `QC` (read by scripts/qc.mjs), `screenOf(p)`, `faceAt(a)`.
+
+## kits/aliens.js
+`alien(o)`, `alienCommander(o)`, `alienEmperor(o)` (avatar rig, ALIEN_SCALE 1.7 ≈ 3 m), `rayGun()` (`userData.charge(k)`), `saucer({ scale })` (`land(k)`, `ramp(k)`, `beam(k)`, `tick(t, altitude)`, `LAND`).
+
+## kits/everyday.js
+Props (not auto-added): `mug`, `suitcase` (`open(k)`), `garment`, `broom`, `hammer`, `trowel`, `wateringCan`, `plate({ foam })`, `apron({ text })`, `bigCheck({ amount, to })`, `paperSheet({ title, rows, total })`, `photoFrame(draw)`, `flowerBed({ w, d, n })` (`crush(k, centre, r)`). Sets: `kitchen(x, z, { seatL, seatR, doorZ })` → `sink, table, seats, door, window, light, glass`; `cockpit(x, z, { y })` → `pilot, copilot, yokes, photo, tick(t)`.

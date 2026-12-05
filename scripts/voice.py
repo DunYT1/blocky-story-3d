@@ -113,7 +113,7 @@ need('whisper', 'whisper_model')
 if not (vo / 'voice.wav').exists(): sys.exit(f'no {vo / "voice.wav"}: run voice.py without --timing-only first')
 x = load(vo / 'voice.wav'); sf.write(str(vo / 'v16.wav'), resample_poly(x, 1, 3), 16000)
 def heard(prompt):
-    run([TOOLS['whisper'], '-m', TOOLS['whisper_model'], '-l', lang, '-f', str(vo / 'v16.wav'), '-ml', '1', '-sow', '-oj', '-of', str(vo / 'words')] + (['--prompt', text[:200]] if prompt else []))
+    run([TOOLS['whisper'], '-m', TOOLS['whisper_model'], '-l', lang, '-f', str(vo / 'v16.wav'), '-ml', '1', '-sow', '-mc', '0', '-oj', '-of', str(vo / 'words')] + (['--prompt', text[:200]] if prompt else []))
     d = json.loads((vo / 'words.json').read_text(encoding='utf-8'))
     H = []   # heard words: merge sub-word pieces (pieces without a leading space join the previous word)
     for s in d['transcription']:

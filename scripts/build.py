@@ -2,7 +2,7 @@
 
   python build.py <project> stills 0.5,1.4,2.9     render chosen moments to <project>/check and tile check/sheet.jpg
   python build.py <project> shots                  one still from the middle of every shot -> check/shots.jpg
-  python build.py <project> frames [fps]           render every frame (default 240 fps for real motion blur)
+  python build.py <project> frames [fps]           render every frame (default 240 fps for real motion blur; 60 with "quality": "preview")
   python build.py <project> final                  mix (cues.json) -> master -14 LUFS / -1.8 dBTP -> encode 60 fps (config out_fps) -> <project>/<name>.mp4 + check/final.jpg
   python build.py <project> all                    frames + final
   python build.py <project> resume A B             re-render frames for seconds A..B only (after a small fix), then final
@@ -41,9 +41,9 @@ elif step == 'shots':
     shutil.rmtree(proj / 'check' / 'shots', ignore_errors=True)
     node_render('stills', ts, proj / 'check' / 'shots')
     sh([PY, str(HERE / 'sheet.py'), str(proj / 'check' / 'shots'), str(proj / 'check' / 'shots.jpg'), '6', '300'])
-    for i, (a, b) in enumerate(S): print(f'shot {i + 1:2d}  {a:5.2f} - {b:5.2f}  ({b - a:.2f} s)')
+    for i, (a, b, *_) in enumerate(S): print(f'shot {i + 1:2d}  {a:5.2f} - {b:5.2f}  ({b - a:.2f} s)')
 if step in ('frames', 'all'):
-    fps = int(sys.argv[3]) if step == 'frames' and len(sys.argv) > 3 else int(cfg.get('fps', 240))
+    fps = int(sys.argv[3]) if step == 'frames' and len(sys.argv) > 3 else int(cfg.get('fps', {'preview': 60}.get(cfg.get('quality'), 240)))   # quality 'preview': 60 fps frames (no motion-blur blend)
     shutil.rmtree(proj / 'frames', ignore_errors=True); node_render('frames', fps)
 if step == 'resume':
     fps = json.loads(need(proj / 'render.json', 'run "build.py <project> all" once before resume').read_text())['fps']; a, b = float(sys.argv[3]), float(sys.argv[4])

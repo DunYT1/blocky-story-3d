@@ -1,0 +1,11 @@
+{
+  "scene": "example: Sam finds the empty cookie jar",
+  "subjects": { "sam": "cast('scout')", "mom": "cast('strawberryQueen')", "jar": "a prop" },
+  "shots": [
+    { "id": "S1", "beat": "where we are", "duration": 2.0, "subjects": ["sam"], "size": "EWS", "angle": { "type": "high" }, "lens": { "mm": 24 }, "move": { "type": "crane", "up": 4 }, "focus": { "fstop": 11 }, "color": "comedy", "transition": "cut" },
+    { "id": "S2", "beat": "Sam walks in", "duration": 1.8, "subjects": ["sam"], "size": "WS", "angle": "eye", "move": { "type": "static" }, "light": "highKey", "color": "comedy" },
+    { "id": "S3", "beat": "the jar", "duration": 1.2, "subjects": ["jar"], "size": "INSERT", "angle": { "type": "high", "elev": 40 }, "lens": { "mm": 85 }, "focus": { "target": "jar", "fstop": 2.8 } },
+    { "id": "S4", "beat": "it is empty", "emotion": "sad", "duration": 2.0, "subjects": ["sam"], "size": "MCU", "angle": "eye", "lens": { "mm": 70 }, "move": { "type": "dollyIn", "amount": 0.3 }, "focus": { "target": "sam", "fstop": 2 }, "color": "comedy", "colorTo": "sad" },
+    { "id": "S5", "beat": "Mom saw everything", "duration": 1.1, "subjects": ["mom"], "size": "REACTION", "angle": "eye", "move": { "type": "crashZoom" }, "focus": { "target": "mom", "fstop": 4 }, "transition": "cut", "continuity": { "notes": "Mom screen-right, looking left, matches S4 eyeline" } }
+  ]
+}

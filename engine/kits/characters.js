@@ -72,6 +72,8 @@ export const FACE_DRAW = {
 function tear(g, x, y, col = '#5fc8ff') { g.fillStyle = col; g.beginPath(); g.moveTo(x, y - 30); g.quadraticCurveTo(x + 22, y + 4, x, y + 18); g.quadraticCurveTo(x - 22, y + 4, x, y - 30); g.fill(); }
 function cheeks(g, col) { g.fillStyle = col; for (const x of [EL - 50, ER + 50]) { g.beginPath(); g.ellipse(x, 340, 46, 26, 0, 0, 7); g.fill(); } }
 function star5(g, x, y, r, col) { g.fillStyle = col; g.strokeStyle = K; g.lineWidth = 12; g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, k = i % 2 ? r * .45 : r; g.lineTo(x + Math.cos(a) * k, y + Math.sin(a) * k); } g.closePath(); g.fill(); g.stroke(); }
+// FACEKIT: the face drawing parts, for parametric faces built outside this file (kits/cine.js expr()); FV.eye > 0 = blink, FV.mouth = talk
+export const FACEKIT = { FV, K, EL, ER, EY, brow, dots, bigEyes, closed, mouth, line, arc, tear, cheeks };
 export const FACES = {};
 const NO_TALK = new Set(['cry', 'mummy', 'blank', 'sleep']);
 // face(name, eye, mouth): eye/mouth variants are for life(); face(name) is the plain expression

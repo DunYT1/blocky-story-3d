@@ -29,3 +29,96 @@ places/school_bell	580	School bell
 places/fanfare	722	Royal fanfare
 crowd/kids_cheer	610	Kids cheer (use "off": 2.0)
 crowd/kids_laugh	427	Laughing children indoors
+military/heli_flyby	2700	Helicopter flying in the sky
+military/heli_close	2699	Helicopter engine working close
+military/heli_far	2715	Helicopter flying far away
+military/tank_engine	2753	Tank engine working
+military/tank_old	2756	Very old war tank
+military/tank_gear	2757	Metal tank gear shift
+military/tank_hatch	2755	Small tank hatch opening
+military/tank_door	2754	Metal tank door closing
+military/explosion_battle	2809	Explosion in battle
+military/explosion_dense	2801	Dense bomb impact
+military/explosion_distant	1696	Distant war explosions
+military/explosion_massive	2777	Masive explosion in battle
+military/bomb_drop	2804	Bomb drop impact
+military/marching	461	Big army crowd marching
+military/parade_march	630	Small military parade marching troops
+military/war_drums	2784	Drums of war
+military/war_horn	2785	War horn ambience
+military/gunshot	1662	Game gun shot
+military/shotgun_pump	1666	Shotgun long pump
+military/gun_click	1660	Handgun click
+military/radio_static	1446	Radio noise static and crackles
+military/radio_burst	2561	Radio static fx
+military/radio_ping	2544	Metal button radio ping
+military/signal_glitch	2548	Digital signal interference
+alarms/facility	999	Facility alarm sound
+alarms/classic	995	Classic alarm
+alarms/alarm_clock	1003	Morning clock alarm
+alarms/police_siren	1641	Police siren
+alarms/ambulance_pass	1650	Ambulance siren passing by
+alarms/fire_truck	1646	Fire truck siren US
+alarms/police_whistle	614	Police whistle
+crowd/cheer_victory	462	Huge crowd cheering victory
+crowd/applause	485	Medium size crowd applause
+crowd/ovation	437	Small crowd ovation
+crowd/laugh_big	460	Big crowd laughing
+crowd/angry	458	Angry male crowd ambience
+crowd/reporters_flash	432	Reporters crowd and camera flashes
+people/gasp_male	966	Male astonished gasp
+people/gasp_female	964	Female astonished gasp
+people/gasp_cartoon	967	Cartoon surprise gasp
+people/scream_fall	391	Falling male scream
+people/kid_giggle	431	Kid giggle laugh
+people/eat_crunch	131	Human eating a potato chip
+people/eat_bite	2252	Hungry man eating
+footsteps/running	1236	Man running in the forest
+footsteps/crunchy	535	Crunchy footsteps loop
+footsteps/giant	1974	Giant monster footstep
+impacts/punch	2155	Impact of a strong punch
+impacts/punch_cartoon	2149	Cartoon punch
+impacts/slap	2167	Short slap or clap
+impacts/glass_break	759	Glass break with hammer thud
+impacts/truck_crash	1616	Truck crash with explosion
+impacts/fall_thud	756	Falling hit on gravel
+impacts/metal_drop	3158	Thin metal plate drop
+impacts/wood_drop	3141	Small wood plank pile drop
+comedy/boing	2894	Boing hit sound
+comedy/splat	2889	Funny cartoon fast splat
+comedy/fail_trombone	744	Trombone disappoint
+comedy/fail_piano	473	Cartoon failure piano
+comedy/falling_whistle	395	Cartoon falling whistle
+comedy/clown_horn	2886	Funny clown horn sounds
+comedy/dazed_birds	746	Cartoon dazzle hit and birds
+comedy/panic_squeak	1010	Cartoon panic squeak
+comedy/splash	2884	Funny cartoon splash
+ui/camera_shutter	1133	Camera shutter click
+ui/phone_ring	1356	Vintage telephone ringtone
+ui/typing	1386	Keyboard typing
+ui/coins	1993	Clinking coins
+ui/money_bag	1989	Money bag drop
+ui/bell_ding	586	Attention bell ding
+ui/doorbell	109	Home standard ding dong
+ui/notification	937	Happy bells notification
+ui/level_complete	2059	Game level completed
+ui/game_fail	2042	Player losing or failing
+ui/clock_tick	1045	Tick tock clock timer
+ui/heartbeat	490	Human single heart beat
+ui/countdown	916	Clock countdown bleeps
+ui/door_knock	197	Knocking on a thick wooden door
+ui/door_slam	194	Slamming a door
+ui/metal_door	201	Prison metal door close
+vehicles/car_horn	718	Car horn
+vehicles/truck_horn	720	Truck horn
+vehicles/car_door	1564	Car door slam
+vehicles/car_start	1566	Car engine start
+vehicles/car_by	1538	Fast car drive by
+vehicles/truck_drive	1621	Truck driving steady
+vehicles/truck_stop	1626	Stopping truck
+nature/rain	2393	Light rain loop
+nature/wind	2658	Wind blowing ambience
+nature/fire_crackle	1330	Campfire crackles
+nature/fire_whoosh	1345	Short fire whoosh
+nature/water_splash	1311	Water splash
+nature/jump_water	1180	Jump into the water
