@@ -10,7 +10,7 @@ A complete kit for 9:16 story Shorts (and 16:9 landscape videos) in the "In this
 **What is in the skill**
 - `engine/`: core.js (renderer, lighting presets, camera moves, captions, shot runner) and kits/: characters, sets, creatures, props, fx. It also holds three.js, the fonts (Poppins ExtraBold, Lalezar) and `gallery.js`, a 32-shot test of every kit.
 - `scripts/`: new.py, voice.py, build.py, mix.py, render.mjs, sheet.py, fetch_sfx.py.
-- `assets/sfx/`: the shared SFX library (`LIB:` in cues), 31 real Mixkit recordings as 48 kHz wav. `SOURCES.tsv` lists each name, its Mixkit id and title; `fetch_sfx.py` re-downloads anything missing. Add a sound by adding a line there and running it.
+- `assets/sfx/`: the shared SFX library (`LIB:` in cues), 124 real Mixkit recordings as 48 kHz wav, in folders: military (helicopter, tank, explosions, guns, radio, marching), alarms, crowd, people, footsteps, impacts, comedy, ui, vehicles, nature, transitions, magic, animals, places. `SOURCES.tsv` lists each name, its Mixkit id and title; `fetch_sfx.py` re-downloads anything missing. Add a sound by adding a line there and running it.
 - `examples/`:
   - `dragons-en`: a 10 s English story.
   - `door-ar`: a 13 s Arabic story. Both are verified end to end.
@@ -24,6 +24,22 @@ Machine-specific paths live in `local.json` in this skill folder (never commit i
 - `<projects>`: any folder you keep your video projects in.
 - `tools` in local.json (or the env var `BS3D_TOOLS`, default `~/bs3d-tools`) is where Kokoro and whisper live.
 
+## Cinematic direction (always on)
+Every production, fast or slow, is directed, not just animated. Before writing shots, read `references/cinema/CINEMATIC_DIRECTION.md` (order of work and rules) and pull techniques from the library next to it: CAMERA_LANGUAGE, SHOT_COMPOSITION, BODY_ACTING, FACIAL_EXPRESSIONS, LIGHTING_PRESETS, COMEDIC_TIMING, VISUAL_STORYTELLING, ANIMATION_PRINCIPLES, QUALITY_CONTROL. The engine side is `engine/kits/cine.js` (lens, keyframed `camPath`, `move`, `orbit2`, `rumble`, `lockOff`, `act()` with shoulders/stance/tremble, `EMO` presets, `expr()` faces with eye direction/brows/lids, `walkAlong` foot-locked walking, `crouch`, `KNEEL`, `hold`/`upright` props, `lightRig()` three-point light, smoke, fire, debris, shockwave, heat `distort`, instanced `fleet`, and the QC hooks `frameCheck`/`solid`).
+- Write a one-line purpose comment over every shot; key shots to word indices.
+- For a cinematic piece (not the fast house style): default transition `cut`, shots 0.7–3 s, static or eased moves only.
+- Always run `node scripts/qc.mjs <project>` after `build.py shots`, and a 30 fps preview (`build.py <p> frames 30` + `build.py <p> final`) before the final render; read `check/final.jpg`.
+- Extra kits: `kits/aliens.js` (alien species, commander, emperor, ray gun, landing saucer) and `kits/everyday.js` (mug, suitcase, broom, hammer, trowel, watering can, plate, apron, big check, paper sheet, photo frame, crushable flower bed; kitchen and cockpit sets).
+- Learn the techniques from `CINEMATOGRAPHY_KB.md`; never re-skin an old production as a template.
+
+### Camera and visual direction system
+Decide every shot's purpose first, then size → angle → lens → move → focus → light → colour → transition from `references/cinema/CINEMATOGRAPHY_KB.md` (what, why, when, when not, the call, the params and a tested example for every technique). API: `references/cinema/CAMERA_SYSTEM.md`. Engine: `engine/kits/cinecam.js` + `engine/kits/cinemath.js` (pure maths).
+- `frame(subject(s), 'EWS'|'WS'|'MFS'|'MS'|'MCU'|'CU'|'ECU'|'INSERT'|'REACTION'|'TWO'|'GROUP', { angle, mm, place })` frames from measured anchors (never fixed coordinates); `moveCam(type, k, base, params)` for the 17 moves; `cam(state, t)` applies lens (virtual sensor, mm), roll, f-stop focus, exposure, clip planes, seeded handheld/impact shake and collision; `lighting(profile, subject)`, `colorProfile(emotion)` / `colorBlend`, `post({...})`; `checkFrame()` adds composition and safe-zone QC.
+- `M.direct({ purpose, subjects, intensity, prev, … })` proposes a shot (with a `why`); write it into a shot manifest (`references/cinema/shot.schema.json`, example `templates/shots.example.json`) and run it with `shotsFromManifest()`, or hand-write shots with the same calls. Overrides always win.
+- Before rendering: `node scripts/shotcheck.mjs <manifest>` (if used) and `qc.mjs`; `"quality": "preview"` in config.json for fast iteration, `"standard"` for finals.
+- Refinements: over-the-shoulder solved from the owner→target line with shoulder/occlusion/bystander checks, `isolate: true` for busy close-ups, automatic portrait depth staging for TWO/GROUP, `negativeSpace` for intended emptiness, highlight protection (bloom above 0.95 + soft shoulder), lighting profiles with their own atmosphere and calibrated exposure, and advisory narrative warnings from `spec.requires` (expression vs beat, crowding in loneliness, eyelines in dialogue). Before/after sheets: `scripts/cinecompare.py`.
+- Engine changes to this system: run `node scripts/test_cine.mjs`, `python scripts/cinelab.py "<lab folder>" all` and `node scripts/cinetest.mjs` on that lab, and read the sheets.
+
 ## Commands
 ```
 PY = python      # Python 3.13 with numpy, scipy, soundfile, pillow, edge-tts
@@ -34,6 +50,7 @@ $PY $S/build.py "<projects>/<slug>" shots            # one still per shot -> che
 $PY $S/build.py "<projects>/<slug>" stills 1.2,3.4   # chosen moments -> check/sheet.jpg
 $PY $S/build.py "<projects>/<slug>" all              # 240 fps frames -> mix -> master -> <slug>.mp4 + check/final.jpg
 $PY $S/build.py "<projects>/<slug>" resume 3.0 4.2   # re-render 3.0-4.2 s after a small fix, then final
+node $S/qc.mjs "<projects>/<slug>" [step]            # QC scan: framing, captions, feet, camera-in-geometry, black frames -> check/qc.json
 ```
 Tools it relies on (all under `BS3D_TOOLS`, default `~/bs3d-tools`):
 - Kokoro (kokoro-onnx): `tools/kokoro` (its own `.venv`, `say.py`, `kokoro-v1.0.onnx`, `voices-v1.0.bin`), for English.

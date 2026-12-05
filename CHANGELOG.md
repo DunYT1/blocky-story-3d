@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.0
+- **Cinematic direction:** `kits/cinecam.js` + `kits/cinemath.js`: subject-aware framing `frame(who, 'EWS' … 'ECU' | 'TWO' | 'GROUP', { angle, mm })`, 17 camera moves (`moveCam`), a real lens and sensor model with f-stop focus, seeded handheld and impact shake, lighting profiles, emotional colour profiles with a shadow toe, `post()`, safe zones, `checkFrame()` and a shot manifest (`shotsFromManifest`, `references/cinema/shot.schema.json`). `M.direct()` proposes a shot with its reason. 37 unit tests (`scripts/test_cine.mjs`) and a lab.
+- **Direction library:** `references/cinema/` (camera language, composition, body acting, faces, lighting, comedic timing, visual storytelling, animation principles, quality control, a cinematography knowledge base). `kits/cine.js`: keyframed camera paths, `act()` with emotion presets, `expr()` faces, foot-locked walking, a three-point light rig, smoke, fire, debris, shockwave, heat distortion, fleets.
+- **Quality checks:** `scripts/qc.mjs` and `scripts/shotcheck.mjs`. `config.json "quality": "preview" | "standard" | "cinematic"`.
+- **New kits:** `kits/aliens.js` (trooper, commander, emperor, ray gun, landing saucer) and `kits/everyday.js` (household props, kitchen and cockpit sets).
+- **Sounds:** `SOURCES.tsv` lists 124 Mixkit sounds in folders; `fetch_sfx.py` downloads them.
+- **Captions:** whisper runs with `-mc 0`, so word timing does not drift on long scripts.
+- **README:** new GIFs from `engine/features.js`.
+
 ## 1.1.0
 - **Transition sounds:** mix.py adds a sound to every zoom, glitch, flash, dip and smash cut by itself, rotating samples and skipping any cut that already has a cue. `"auto_sfx": "all"` also covers every other whip; `false` turns it off. `shots.json` now carries each cut's transition type.
 - **Real lip movement:** voice.py writes the voice loudness (50 per second) into timing.json as `env`; talking mouths now open and close with the actual syllables. Older timing files keep the old guess.
